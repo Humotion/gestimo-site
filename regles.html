@@ -103,7 +103,11 @@ a:focus-visible, summary:focus-visible { outline: 3px solid var(--or); outline-o
   padding: 12px 34px; box-shadow: 3px 5px 0 rgba(0, 0, 0, .5);
 }
 a.bouton-or:active { transform: translate(2px, 3px); box-shadow: 1px 2px 0 rgba(0, 0, 0, .5); }
-.bientot { cursor: default; }
+.boutons { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 18px; }
+.bientot {
+  display: inline-block; cursor: default; font: 700 18px/1.2 var(--feutre); color: var(--creme);
+  border: 2px dashed rgba(224, 176, 74, .7); border-radius: 999px; padding: 11px 26px;
+}
 
 /* Les titres de section, écrits au feutre sur la scène */
 .scene > h2, .bloc > h2 {
@@ -247,7 +251,10 @@ a.bouton-or:active { transform: translate(2px, 3px); box-shadow: 1px 2px 0 rgba(
 <main class="scene">
   <div class="contact-zone">
     <p>Gestimo se joue à partir de 4 joueurs, en deux équipes, sur un seul téléphone qui passe de main en main. Les deux équipes font deviner le même paquet de mots pendant trois actes, avec de moins en moins de moyens.</p>
-    <a class="bouton-or" href="https://apps.apple.com/fr/app/gestimo/id6824955967">Télécharger sur l'App Store</a>
+    <div class="boutons">
+      <a class="bouton-or" href="https://apps.apple.com/fr/app/gestimo/id6824955967">Télécharger sur l'App Store</a>
+      <span class="bientot">Bientôt sur Google Play</span>
+    </div>
   </div>
 
   <section class="bloc">
