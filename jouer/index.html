@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jouer à Gestimo · le jeu de mime en équipes</title>
+<meta name="apple-itunes-app" content="app-id=6824955967">
+<meta name="description" content="Le jeu de mime en équipes sur un seul téléphone, dès 4 joueurs. Gratuit, sans pub ni abonnement.">
+<meta name="theme-color" content="#2b1217">
+<meta property="og:title" content="Jouer à Gestimo">
+<meta property="og:description" content="Le jeu de mime en équipes sur un seul téléphone, dès 4 joueurs. Gratuit, sans pub ni abonnement.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://gestimoapp.com/icone-gestimo-512.png">
+<link rel="canonical" href="https://gestimoapp.com/jouer/">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root {
+  --bordeaux: #2b1217;
+  --velours: #b32129;
+  --velours-sombre: #7a121a;
+  --creme: #f6efe0;
+  --encre: #1f0d0a;
+  --or: #e0b04a;
+  --feutre: "Marker Felt", "Chalkboard SE", "Segoe Print", "Bradley Hand", cursive;
+  --texte: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--bordeaux); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--creme);
+  font: 17px/1.55 var(--texte);
+  -webkit-text-size-adjust: 100%;
+  background:
+    radial-gradient(ellipse 90% 520px at 50% 0, rgba(224, 176, 74, .26), rgba(246, 239, 224, .05) 55%, transparent 80%) no-repeat,
+    var(--bordeaux);
+}
+a { color: var(--or); text-underline-offset: 3px; }
+a:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; border-radius: 4px; }
+
+.rideau {
+  position: fixed; top: 0; bottom: 0; width: 14px; z-index: 2; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--velours-sombre) 0 5px, var(--velours) 5px 10px);
+}
+.rideau-g { left: 0; border-right: 2px solid var(--or); }
+.rideau-d { right: 0; border-left: 2px solid var(--or); }
+.lambrequin { display: block; width: 100%; height: 48px; }
+.scene { max-width: 520px; margin: 0 auto; padding: 0 34px 40px; text-align: center; }
+
+/* L'affiche, comme sur l'accueil du site */
+.pile { position: relative; width: 230px; height: 196px; margin: 26px auto 30px; }
+.pile::before {
+  content: ""; position: absolute; inset: 0;
+  background: #d6c29e; border: 2px solid var(--encre); border-radius: 6px;
+  transform: translate(-12px, 6px) rotate(-7deg);
+}
+.affiche {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  background: var(--creme); color: var(--encre);
+  border: 2.5px solid var(--encre); border-radius: 6px;
+  box-shadow: 4px 6px 0 rgba(0, 0, 0, .5);
+  transform: rotate(3deg);
+}
+.affiche::before {
+  content: ""; position: absolute; inset: 8px; pointer-events: none;
+  border: 1.5px solid var(--velours); border-radius: 3px;
+}
+.punaise {
+  position: absolute; top: -7px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--or); border: 2px solid var(--encre);
+}
+.punaise-g { left: 16px; }
+.punaise-d { right: 16px; }
+.ce-soir { font: 700 16px/1 var(--feutre); color: var(--velours); }
+.titre { margin: 0; display: flex; align-items: flex-end; font: 700 42px/1 var(--feutre); color: var(--velours); }
+.titre span { display: inline-block; text-shadow: 2.5px 3px 0 var(--encre); }
+.titre span:nth-child(1) { font-size: 52px; transform: rotate(-6deg); }
+.titre span:nth-child(2) { transform: rotate(3deg); }
+.titre span:nth-child(3) { transform: rotate(-2deg); }
+.titre span:nth-child(4) { transform: rotate(4deg); }
+.titre span:nth-child(5) { transform: rotate(-3deg); }
+.titre span:nth-child(6) { transform: rotate(2deg); }
+.titre span:nth-child(7) { transform: rotate(-4deg); }
+.ruban {
+  font: 700 16px/1.3 var(--feutre); color: var(--creme); background: var(--velours);
+  padding: 5px 24px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%);
+}
+
+.promesse { font: 700 25px/1.3 var(--feutre); margin: 0 0 22px; text-shadow: 2px 3px 0 var(--encre); }
+
+/* Les trois actes, en trois lignes */
+.actes { list-style: none; margin: 0 auto 22px; padding: 0; max-width: 360px; text-align: left; }
+.actes li {
+  display: grid; grid-template-columns: 38px 1fr; align-items: baseline;
+  background: var(--creme); color: var(--encre);
+  border: 2px solid var(--encre); border-radius: 7px; box-shadow: 2px 4px 0 rgba(0, 0, 0, .45);
+  padding: 9px 14px; margin-bottom: 10px;
+}
+.actes li:nth-child(odd) { transform: rotate(-.6deg); }
+.actes li:nth-child(even) { transform: rotate(.6deg); }
+.actes b { font: 700 22px/1 var(--feutre); color: var(--c); }
+.actes span { font-size: 16px; }
+.acte-1 { --c: #b32129; }
+.acte-2 { --c: #29614d; }
+.acte-3 { --c: #2e4580; }
+
+.atouts { margin: 0 0 26px; font-size: 16px; color: rgba(246, 239, 224, .85); }
+
+/* Les boutons : celui du téléphone en premier, l'autre en second */
+.boutons { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.bouton {
+  display: block; width: 100%; max-width: 320px;
+  font: 700 21px/1.2 var(--feutre); text-decoration: none;
+  border-radius: 999px; padding: 14px 22px;
+}
+.principal {
+  color: var(--encre); background: var(--or);
+  border: 3px solid var(--encre); box-shadow: 3px 5px 0 rgba(0, 0, 0, .5);
+}
+a.principal:active { transform: translate(2px, 3px); box-shadow: 1px 2px 0 rgba(0, 0, 0, .5); }
+.secondaire {
+  color: var(--creme); background: transparent;
+  border: 2px solid rgba(224, 176, 74, .8); font-size: 18px;
+}
+.bientot { border-style: dashed; cursor: default; }
+.bientot small { display: block; font: 15px/1.3 var(--texte); opacity: .8; margin-top: 3px; }
+.ordre-android .android { order: -1; }
+
+.plus { margin: 30px 0 0; font-size: 15px; color: rgba(246, 239, 224, .7); }
+.signature { font: 700 13px/1 var(--feutre); letter-spacing: 3px; color: rgba(246, 239, 224, .5); margin: 26px 0 0; }
+
+@media (max-width: 420px) {
+  .scene { padding: 0 24px 36px; }
+  .rideau { width: 8px; }
+  .promesse { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="rideau rideau-g" aria-hidden="true"></div>
+<div class="rideau rideau-d" aria-hidden="true"></div>
+<svg class="lambrequin" viewBox="0 0 700 64" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="velours" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7a121a"/><stop offset="1" stop-color="#b32129"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 0H700V30Q650 74 600 30Q550 74 500 30Q450 74 400 30Q350 74 300 30Q250 74 200 30Q150 74 100 30Q50 74 0 30Z"
+        fill="url(#velours)" stroke="#e0b04a" stroke-width="3" vector-effect="non-scaling-stroke"/>
+</svg>
+
+<main class="scene">
+  <div class="pile">
+    <div class="affiche">
+      <span class="punaise punaise-g" aria-hidden="true"></span>
+      <span class="punaise punaise-d" aria-hidden="true"></span>
+      <span class="ce-soir">★ Ce soir ★</span>
+      <h1 class="titre" aria-label="Gestimo"><span>G</span><span>e</span><span>s</span><span>t</span><span>i</span><span>m</span><span>o</span></h1>
+      <span class="ruban">Mots &amp; Gestes</span>
+    </div>
+  </div>
+
+  <p class="promesse">Le jeu de mime en équipes, sur un seul téléphone, dès 4 joueurs.</p>
+
+  <ol class="actes">
+    <li class="acte-1"><b>I</b><span>Décris le mot, sans le dire.</span></li>
+    <li class="acte-2"><b>II</b><span>Les mêmes mots, un seul mot pour les faire deviner.</span></li>
+    <li class="acte-3"><b>III</b><span>Les mêmes mots, mimés, sans un bruit.</span></li>
+  </ol>
+
+  <p class="atouts">Gratuit · Sans pub ni abonnement · Plus de 500 mots offerts</p>
+
+  <div class="boutons" id="boutons">
+    <!-- Lien App Store : ajouter &pt=… (identifiant fournisseur, dans App Store Connect) pour activer le suivi de campagne -->
+    <a class="bouton principal ios" href="https://apps.apple.com/fr/app/gestimo/id6824955967?ct=qr-soirees">Télécharger sur l'App Store</a>
+    <!-- Le jour de la sortie Android : remplacer ce bloc par
+         <a class="bouton secondaire android" href="https://play.google.com/store/apps/details?id=com.bamibik.gestimo&amp;referrer=utm_source%3Dqr-soirees">Disponible sur Google Play</a> -->
+    <span class="bouton secondaire bientot android">Bientôt sur Google Play<small>La version Android arrive en janvier</small></span>
+  </div>
+
+  <p class="plus"><a href="../regles.html">Les règles du jeu</a> · <a href="../">Le site de Gestimo</a></p>
+  <p class="signature">Gestimo, un jeu BAMIBIK</p>
+</main>
+
+<script>
+  // Sur Android, le bouton Google Play passe en premier et prend le style principal.
+  // Rien n'est enregistré ni envoyé : la page lit seulement le type de téléphone.
+  (function () {
+    if (!/android/i.test(navigator.userAgent)) return;
+    var boutons = document.getElementById('boutons');
+    var android = boutons.querySelector('.android');
+    var ios = boutons.querySelector('.ios');
+    boutons.classList.add('ordre-android');
+    if (android.tagName === 'A') {
+      android.classList.replace('secondaire', 'principal');
+      ios.classList.replace('principal', 'secondaire');
+    }
+  })();
+</script>
+</body>
+</html>
