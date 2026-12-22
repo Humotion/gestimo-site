@@ -188,6 +188,20 @@ a.principal:active { transform: translate(2px, 3px); box-shadow: 1px 2px 0 rgba(
 </main>
 
 <script>
+  // Les adresses courtes (gestimoapp.com/amiens, /lille, /instagram, /partage) arrivent ici avec ?c=…
+  // On recopie ce contexte dans le lien de campagne App Store (ct) et dans celui de Google Play (referrer),
+  // pour qu'App Store Connect et la Play Console comptent chaque source à part.
+  // Sans ?c=, c'est le QR code des soirées : ct=qr-soirees.
+  // Rien n'est enregistré ni envoyé par la page.
+  (function () {
+    var contextes = ['amiens', 'lille', 'instagram', 'partage'];
+    var c = new URLSearchParams(location.search).get('c');
+    if (contextes.indexOf(c) === -1) return;
+    document.querySelectorAll('#boutons a').forEach(function (a) {
+      a.href = a.href.replace('ct=qr-soirees', 'ct=' + c).replace('utm_source%3Dqr-soirees', 'utm_source%3D' + c);
+    });
+  })();
+
   // Sur Android, le bouton Google Play passe en premier et prend le style principal.
   // Rien n'est enregistré ni envoyé : la page lit seulement le type de téléphone.
   (function () {
